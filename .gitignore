@@ -1,0 +1,57 @@
+# Go
+*.out
+*.exe
+*.dll
+*.so
+*.dylib
+__pycache__/
+dist/
+bin/
+
+# Env files (never commit sensitive data!)
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.classpath
+*.sublime-project
+*.sublime-workspace
+
+# Dependencies
+vendor/
+node_modules/
+package-lock.json
+yarn.lock
+
+# Build
+build/
+dist/
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Testing
+coverage/
+*.test
+
+# Temporary
+tmp/
+temp/
