@@ -1,21 +1,450 @@
 # Activity Tracker - Offline-First App
 
-A comprehensive **daily activity tracking application** with offline-first architecture. Track your morning routines, food consumption, activity targets, skill courses, and job applications - works seamlessly offline and syncs automatically when online.
+A comprehensive **daily activity tracking application** with offline-first architecture. Track your morning routines, food consumption, activity targets, skill courses, job applications, and more - works seamlessly offline and syncs automatically when online.
 
 ## 🎯 Features
 
 ### Core Features (Offline-First)
 - ✅ **Morning Routine Tracker** - Daily checklist with time tracking
-- ✅ **Food Consumption Log** - Track meals, calories, and nutrients
+- ✅ **Food Consumption Log** - Track meals, calories, and macros
 - ✅ **Activity Targets** - Set and monitor daily/weekly goals
 - ✅ **Skill Courses** - Track enrollment and progress
+- ✅ **Habit Streaks** - Track consecutive days of completion 🔥
 - ✅ **Offline Support** - Works completely offline with local storage
 
 ### Advanced Features (Online)
 - 🌍 **Cloud Sync** - Automatic sync when internet returns
 - 💼 **Job Search** - Track job applications and application status
-- 📊 **Analytics** - Weekly/monthly reports and insights
+- 📊 **Analytics Dashboard** - Weekly/monthly reports and insights
+- 📈 **Analytics API** - Comprehensive data endpoints
+- 🔔 **Smart Notifications** - Reminders, alerts, achievements
+- 📋 **Weekly Reports** - Auto-generated summaries
+- 📅 **Calendar View** - Visual activity calendar
 - 🔄 **Cross-Device Sync** - Access data across devices
+- ⚡ **TimescaleDB** - Optimized for time-series data
+
+## 🏗️ Architecture
+
+```
+Offline-First Architecture:
+User Action → Local Storage (Instant) → Sync Queue → Cloud (when online)
+```
+
+### Technology Stack
+
+| Component | Technology |
+|-----------|------------|
+| **Backend API** | Go (Gin) + GORM |
+| **Database** | PostgreSQL + TimescaleDB |
+| **Local Storage** | SQLite (Mobile) / IndexedDB (Web) |
+| **Frontend** | React.js 18 |
+| **State Management** | Zustand |
+| **Authentication** | JWT |
+| **Sync Strategy** | Custom sync manager with conflict resolution |
+| **Charts** | Chart.js + React ChartJS2 |
+
+## 📂 Project Structure
+
+```
+activity-tracker/
+├── backend/                    # Go REST API
+│   ├── cmd/server/            # Entry point
+│   ├── internal/
+│   │   ├── models/            # Data models
+│   │   ├── handlers/          # API endpoints
+│   │   │   ├── activity_targets.go
+│   │   │   ├── auth.go
+│   │   │   ├── courses.go
+│   │   │   ├── food_logs.go
+│   │   │   ├── job_applications.go
+│   │   │   ├── morning_routines.go
+│   │   │   ├── analytics.go     # NEW
+│   │   │   └── notifications.go # NEW
+│   │   ├── services/          # Business logic
+│   │   │   ├── analytics.go     # NEW
+│   │   │   └── notifications.go # NEW
+│   │   ├── db/               # Database layer
+│   │   └── sync/             # Sync manager
+│   ├── config/
+│   ├── migrations/            # Database schemas (TimescaleDB!)
+│   └── pkg/
+│
+├── frontend/                   # React web app
+│   ├── src/
+│   │   ├── components/       # Reusable components
+│   │   ├── pages/            # Page components
+│   │   ├── services/         # API, LocalDB, Sync
+│   │   ├── store/            # Zustand store
+│   │   ├── App.jsx
+│   │   └── index.jsx
+│   ├── public/
+│   └── package.json
+│
+├── docs/                       # Documentation
+└── migrations/                 # Database migrations
+```
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Go 1.20+
+- Node.js 16+
+- PostgreSQL 12+
+- TimescaleDB extension
+
+### Backend Setup
+
+```bash
+# Navigate to backend
+cd backend
+
+# Copy environment template
+cp .env.example .env
+
+# Edit .env with your database credentials
+# DB_HOST=localhost
+# DB_PORT=5432
+# DB_USER=postgres
+# DB_PASSWORD=your_password
+# DB_NAME=activity_tracker_db
+
+# Install dependencies
+go mod tidy
+
+# Ensure PostgreSQL is running, then run migrations
+psql -U postgres -d activity_tracker_db -f migrations/001_initial_schema.sql
+
+# Start server
+go run cmd/server/main.go
+```
+
+Server runs on: **`http://localhost:8080`**
+
+### Frontend Setup
+
+```bash
+# Navigate to frontend
+cd frontend
+
+# Copy environment template
+cp .env.example .env
+
+# Edit .env if needed (default points to localhost:8080)
+# REACT_APP_API_URL=http://localhost:8080/api
+
+# Install dependencies
+npm install
+
+# Start development server
+npm start
+```
+
+App opens at: **`http://localhost:3000`**
+
+## 📊 API Documentation
+
+### Authentication
+
+```
+POST /api/auth/register
+POST /api/auth/login
+```
+
+### Food Logs
+
+```
+POST   /api/food/logs         # Create
+GET    /api/food/logs         # List (with date filter)
+PUT    /api/food/logs/:id     # Update
+DELETE /api/food/logs/:id     # Delete
+```
+
+### Morning Routines
+
+```
+POST   /api/morning-routines
+GET    /api/morning-routines
+PUT    /api/morning-routines/:id
+DELETE /api/morning-routines/:id
+```
+
+### Activity Targets
+
+```
+POST   /api/targets
+GET    /api/targets
+PUT    /api/targets/:id
+PATCH  /api/targets/:id/progress
+DELETE /api/targets/:id
+```
+
+### Courses
+
+```
+POST   /api/courses
+GET    /api/courses
+PUT    /api/courses/:id
+PATCH  /api/courses/:id/progress
+DELETE /api/courses/:id
+```
+
+### Job Applications
+
+```
+POST   /api/jobs
+GET    /api/jobs
+PUT    /api/jobs/:id
+DELETE /api/jobs/:id
+```
+
+### Analytics (NEW!)
+
+```
+GET /api/analytics/dashboard              # Today's stats
+GET /api/analytics/dashboard/:date        # Specific date
+GET /api/analytics/weekly                 # Weekly report
+GET /api/analytics/monthly                # Monthly report
+GET /api/analytics/streaks                # Habit streaks
+GET /api/analytics/calories-trend         # Calorie trends
+GET /api/analytics/macros                 # Macro breakdown
+GET /api/analytics/goals-progress         # Goal progress
+POST /api/analytics/report                # Generate report
+GET /api/analytics/export                 # Export data
+GET /api/analytics/overview               # Full overview
+```
+
+### Notifications (NEW!)
+
+```
+GET    /api/notifications                 # All notifications
+GET    /api/notifications/unread          # Unread only
+PUT    /api/notifications/:id/read        # Mark as read
+PUT    /api/notifications/read-all        # Mark all as read
+DELETE /api/notifications/:id             # Delete
+POST   /api/notifications/reminder        # Send reminder
+POST   /api/notifications/alert           # Send alert
+POST   /api/notifications/schedule-daily  # Schedule daily
+GET    /api/notifications/stats           # Stats
+POST   /api/notifications/check-missing   # Check missing logs
+GET    /api/notifications/preferences     # Get preferences
+PUT    /api/notifications/preferences     # Update preferences
+```
+
+## 🔑 Key Features
+
+### 1. **TimescaleDB Integration**
+- Optimized for time-series data (food logs, routines)
+- Automatic data compression
+- Hypertables for better performance
+- Continuous aggregates for fast queries
+
+### 2. **Analytics Dashboard**
+- Daily calorie tracking
+- Macro breakdown (protein, carbs, fat)
+- Goal progress monitoring
+- Habit streak tracking
+- Weekly/monthly reports
+- Trend analysis
+
+### 3. **Notifications System**
+- Smart reminders for meals
+- Goal completion alerts
+- Achievement notifications
+- Morning routine reminders
+- Customizable preferences
+- In-app and email notifications (email TBD)
+
+### 4. **Offline-First Sync**
+- Local IndexedDB for web, SQLite for mobile
+- Automatic sync every 30 seconds (configurable)
+- Conflict resolution
+- Pending change tracking
+- Bandwidth optimization
+
+### 5. **Habit Streaks**
+- Track consecutive completion days
+- Personal best tracking
+- Streak notifications
+- Streak recovery mode
+
+## 🎨 Frontend Features
+
+### Dashboard
+- Today's stats at a glance
+- Calorie progress
+- Goal tracking
+- Streak display
+- Quick action buttons
+
+### Pages
+- 🍽️ Food Logs - Track meals and nutrition
+- 🌅 Morning Routines - Daily checklist
+- 🎯 Activity Targets - Goal management
+- 📚 Courses - Learning progress
+- 💼 Job Search - Application tracking
+- 📈 Analytics - Detailed reports
+- 🔔 Notifications - Alert management
+- 📅 Calendar - Activity calendar view
+- 📋 Reports - Export and analysis
+- ⚙️ Settings - Preferences and profile
+
+### Dark Mode
+- Toggle in Settings
+- Persistent preference
+- Beautiful dark theme
+
+### Responsive Design
+- Mobile-friendly layout
+- Tablet optimized
+- Desktop experience
+- Collapsible sidebar
+
+## 🔐 Security Features
+
+- **JWT Authentication** - Secure token-based auth
+- **Password Hashing** - bcrypt for password security
+- **HTTPS Ready** - Configure for production
+- **CORS Protection** - Configured for frontend URL
+- **Protected Routes** - Authentication required
+- **Token Expiration** - Automatic logout
+
+## 📈 Database Schema
+
+### New Tables (With TimescaleDB)
+
+1. **notifications** - User notifications and alerts
+2. **habit_streaks** - Streak tracking for habits
+3. **weekly_reports** - Pre-calculated summaries
+4. **analytics_cache** - Cached metrics for performance
+
+### Existing Tables (Converted to Hypertables)
+
+1. **food_logs** - Time-series data optimized
+2. **morning_routines** - Compressed for old data
+
+## 🔄 Sync Strategy
+
+1. **On Change** - Item added to sync queue locally
+2. **Every 30s** - Sync service checks for pending items
+3. **On Online** - Sync resumes after network returns
+4. **Conflict Resolution** - Last-write-wins strategy
+5. **Data Cleanup** - Old synced items cleaned up
+
+## 💾 Local Storage Structure
+
+```javascript
+// IndexedDB Database
+ActivityTrackerDB {
+  foodLogs: {},
+  morningRoutines: {},
+  activityTargets: {},
+  courses: {},
+  jobApplications: {},
+  notifications: {},
+  habitStreaks: {},
+  weeklyReports: {},
+  analyticsCache: {},
+  syncQueue: {}
+}
+```
+
+## 📱 Mobile Support
+
+While this is a web app, it works great on mobile:
+
+1. **Responsive Design** - Optimized for all screen sizes
+2. **Touch Optimized** - Large buttons and touch targets
+3. **PWA Ready** - Can be offline with cache strategy
+4. **Home Screen** - Add to home screen capability
+5. **Native Feel**- Smooth animations and transitions
+
+## 🚀 Deployment
+
+### Backend (Docker Example)
+
+```dockerfile
+FROM golang:1.20
+WORKDIR /app
+COPY . .
+RUN go build -o app cmd/server/main.go
+EXPOSE 8080
+CMD ["./app"]
+```
+
+### Frontend (Vercel/Netlify Example)
+
+```bash
+npm run build
+# Deploy the 'build' folder
+```
+
+## 📚 Learning Resources
+
+See `/docs` folder for:
+- PHASE1_LEARNING.md - Complete architecture guide
+- PHASE1_QUICK_REFERENCE.md - Quick API reference
+- PHASE1_DEEP_DIVE_COMPLETE.md - Detailed explanations
+
+## 🛠️ Future Enhancements
+
+- [ ] Mobile app (React Native)
+- [ ] Social features (friend challenges)
+- [ ] AI recommendations
+- [ ] Voice logging
+- [ ] Integration with fitness trackers
+- [ ] Export to PDF/Excel
+- [ ] Batch operations
+- [ ] Advanced filtering
+- [ ] Multi-language support
+- [ ] Data backup/restore
+
+## 🐛 Troubleshooting
+
+### Backend won't start
+```bash
+# Check PostgreSQL is running
+psql -U postgres -c "SELECT version();"
+
+# Check migrations ran
+psql -U postgres -d activity_tracker_db -c "\dt"
+```
+
+### Frontend can't connect to backend
+```bash
+# Test backend connectivity
+curl http://localhost:8080/api/auth/login
+
+# Check .env file
+cat frontend/.env | grep REACT_APP_API_URL
+```
+
+### Sync not working
+```javascript
+// Check in browser console
+localStorage.getItem('auth_token')
+// Should contain a valid JWT
+```
+
+## 📄 License
+
+MIT License - See LICENSE file
+
+## 👨‍💻 Author
+
+Activity Tracker Development
+
+## 🤝 Contributing
+
+Contributions welcome! Please follow the existing code style and create PRs for major changes.
+
+## 📞 Support
+
+For issues and questions, check:
+1. Docs folder for detailed guides
+2. GitHub issues
+3. Backend logs: `tail -f backend/logs.txt`
+4. Browser console for frontend errors
+
 
 ## 🏗️ Architecture
 

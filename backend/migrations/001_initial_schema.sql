@@ -1,7 +1,10 @@
 -- ====================================================================
--- DATABASE SCHEMA FOR ACTIVITY TRACKER
+-- DATABASE SCHEMA FOR ACTIVITY TRACKER WITH TIMESCALEDB
 -- This SQL creates all tables needed for the application
 -- ====================================================================
+
+-- Install TimescaleDB extension
+CREATE EXTENSION IF NOT EXISTS timescaledb CASCADE;
 
 -- Drop existing tables (only for development)
 -- In production, use migrations instead
@@ -15,17 +18,20 @@
 --   - password: Hashed with bcrypt (never store plain text!)
 --   - last_sync_at: Tracks when user last synced with cloud
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,                    -- Hash of password using bcrypt
     name VARCHAR(255) NOT NULL,
+    daily_calorie_goal INTEGER DEFAULT 2000,           -- User's daily calorie target
+    preferred_unit VARCHAR(20) DEFAULT 'kg',           -- kg or lbs
+    theme VARCHAR(20) DEFAULT 'light',                 -- Theme preference
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     last_sync_at TIMESTAMP NULL
 );
 
-CREATE INDEX idx_users_email ON users(email);         -- Speed up login queries
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);         -- Speed up login queries
 
 -- ====================================================================
 -- 2. MORNING ROUTINES TABLE
@@ -285,3 +291,153 @@ Example:
 
 -- Get job application status breakdown:
 -- SELECT status, COUNT(*) FROM job_applications WHERE user_id = 1 GROUP BY status;
+
+-- ====================================================================
+-- 8. NOTIFICATIONS TABLE
+-- ====================================================================
+-- Stores user notifications, reminders, and alerts
+-- Supports different notification types and priorities
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,                      -- Notification title
+    message TEXT NOT NULL,                            -- Notification message
+    type VARCHAR(50) NOT NULL,                        -- "reminder", "alert", "achievement", "goal", "message"
+    priority VARCHAR(20) DEFAULT 'normal',            -- "low", "normal", "high", "urgent"
+    related_table VARCHAR(100),                       -- "food_logs", "morning_routines", etc.
+    related_id INTEGER,                               -- ID in the related table
+    is_read BOOLEAN DEFAULT FALSE,
+    read_at TIMESTAMP NULL,
+    scheduled_at TIMESTAMP,                           -- When to send notification
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read);
+CREATE INDEX IF NOT EXISTS idx_notifications_scheduled ON notifications(scheduled_at) WHERE scheduled_at IS NOT NULL;
+
+-- ====================================================================
+-- 9. HABIT STREAKS TABLE (TimescaleDB Hypertable)
+-- ====================================================================
+-- Tracks consecutive days of completed habits/goals
+-- Optimized with TimescaleDB for time-series data
+
+CREATE TABLE IF NOT EXISTS habit_streaks (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    habit_name VARCHAR(255) NOT NULL,                 -- e.g., "Morning Routine", "Food Log"
+    related_table VARCHAR(100),                       -- "morning_routines", "food_logs", etc.
+    current_streak INTEGER DEFAULT 0,                 -- Days in current streak
+    best_streak INTEGER DEFAULT 0,                    -- Personal best
+    last_completed_at TIMESTAMP,                      -- Last completion date
+    streak_started_at TIMESTAMP,                      -- When current streak started
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_habit_streaks_user ON habit_streaks(user_id);
+
+-- ====================================================================
+-- 10. WEEKLY REPORTS TABLE (TimescaleDB Hypertable)
+-- ====================================================================
+-- Stores pre-calculated weekly summaries for performance
+-- Automatically generated every Sunday
+
+CREATE TABLE IF NOT EXISTS weekly_reports (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    week_start DATE NOT NULL,                         -- Monday of the week
+    week_end DATE NOT NULL,                           -- Sunday of the week
+    total_calories INTEGER,                           -- Total calories consumed
+    avg_calories_per_day DECIMAL(10,2),               -- Average daily calories
+    calories_goal_met BOOLEAN,                        -- Did they meet daily goal?
+    morning_routine_completion_rate DECIMAL(5,2),    -- Percentage (0-100)
+    completed_goals INTEGER,                          -- How many goals completed
+    total_goals INTEGER,                              -- Total active goals
+    food_logs_count INTEGER,                          -- How many meals logged
+    courses_hours_spent DECIMAL(10,2),                -- Total course hours
+    summary TEXT,                                     -- Text summary of the week
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_weekly_reports_user_week ON weekly_reports(user_id, week_start);
+
+-- ====================================================================
+-- 11. ANALYTICS CACHE TABLE
+-- ====================================================================
+-- Pre-calculated analytics for faster dashboard loads
+
+CREATE TABLE IF NOT EXISTS analytics_cache (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    metric_name VARCHAR(100) NOT NULL,                -- "daily_calories", "streak_data", "goal_progress"
+    metric_value JSONB NOT NULL,                      -- The calculated data
+    period_type VARCHAR(50),                          -- "daily", "weekly", "monthly", "yearly"
+    period_date DATE,                                 -- The date this metric is for
+    cached_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP                              -- When this cache expires
+);
+
+CREATE INDEX IF NOT EXISTS idx_analytics_cache_user ON analytics_cache(user_id);
+CREATE INDEX IF NOT EXISTS idx_analytics_cache_metric ON analytics_cache(user_id, metric_name);
+CREATE INDEX IF NOT EXISTS idx_analytics_cache_expires ON analytics_cache(expires_at);
+
+-- ====================================================================
+-- 12. CONVERT FOOD LOGS TO TIMESCALEDB HYPERTABLE
+-- ====================================================================
+-- Food logs are time-series data - perfect for TimescaleDB optimization
+
+SELECT create_hypertable('food_logs', 'created_at', if_not_exists => TRUE);
+
+-- Enable compression for older data (saves space)
+ALTER TABLE food_logs SET (
+    timescaledb.compress,
+    timescaledb.compress_segmentby = 'user_id'
+);
+
+-- Auto-compress data older than 1 month
+SELECT add_compression_policy('food_logs', INTERVAL '1 month', if_not_exists => TRUE);
+
+-- ====================================================================
+-- 13. CONVERT MORNING ROUTINES TO TIMESCALEDB HYPERTABLE
+-- ====================================================================
+
+SELECT create_hypertable('morning_routines', 'created_at', if_not_exists => TRUE);
+
+ALTER TABLE morning_routines SET (
+    timescaledb.compress,
+    timescaledb.compress_segmentby = 'user_id'
+);
+
+SELECT add_compression_policy('morning_routines', INTERVAL '1 month', if_not_exists => TRUE);
+
+-- ====================================================================
+-- 14. TIMESCALEDB CONTINUOUS AGGREGATES
+-- ====================================================================
+-- Pre-aggregate data for faster dashboard queries
+
+-- Daily calories aggregate
+CREATE MATERIALIZED VIEW IF NOT EXISTS daily_calories_aggregate AS
+SELECT
+    user_id,
+    date,
+    SUM(calories) as total_calories,
+    COUNT(*) as meal_count,
+    AVG(calories) as avg_calories_per_meal
+FROM food_logs
+GROUP BY user_id, date;
+
+-- Daily routine completion aggregate
+CREATE MATERIALIZED VIEW IF NOT EXISTS daily_routine_completion AS
+SELECT
+    user_id,
+    date,
+    COUNT(*) as total_routines,
+    SUM(CASE WHEN tasks::jsonb->'completed' = 'true' THEN 1 ELSE 0 END) as completed
+FROM morning_routines
+GROUP BY user_id, date;
+
+-- ======================================================================
+-- END OF SCHEMA
+-- ======================================================================

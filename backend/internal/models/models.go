@@ -1,179 +1,292 @@
 package models
 
 import (
-	"database/sql"
 	"time"
 )
 
 // ============= USER MODEL =============
-// Represents a user account
 type User struct {
-	ID         int          `gorm:"primaryKey" json:"id"`
-	Email      string       `gorm:"uniqueIndex" json:"email"` // Unique identifier
-	Password   string       `json:"-"`                        // Hashed password (never expose)
-	Name       string       `json:"name"`                     // User's full name
-	CreatedAt  time.Time    `json:"created_at"`               // Account creation timestamp
-	UpdatedAt  time.Time    `json:"updated_at"`               // Last update timestamp
-	LastSyncAt sql.NullTime `json:"last_sync_at"`             // Last sync with cloud
+	ID         int64      `gorm:"primaryKey" json:"id"`
+	Email      string     `gorm:"uniqueIndex" json:"email"`
+	Password   string     `json:"-"`
+	Name       string     `json:"name"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
+	LastSyncAt *time.Time `json:"last_sync_at"`
 }
 
 // ============= MORNING ROUTINE MODEL =============
-// Tracks daily morning routine activities
-// Offline: User can add/edit offline, syncs when online
 type MorningRoutine struct {
-	ID        int          `gorm:"primaryKey" json:"id"`
-	UserID    int          `json:"user_id"`                 // Which user owns this
-	Date      time.Time    `json:"date"`                    // Which day (YYYY-MM-DD)
-	Tasks     string       `gorm:"type:jsonb" json:"tasks"` // JSON: [{"name":"Meditation","completed":true}...]
-	Notes     string       `json:"notes"`                   // Additional notes
-	CreatedAt time.Time    `json:"created_at"`
-	UpdatedAt time.Time    `json:"updated_at"`
-	SyncedAt  sql.NullTime `json:"synced_at"` // When synced to cloud (NULL = not synced)
-}
-
-// MorningTask represents individual task in routine
-type MorningTask struct {
-	Name      string `json:"name"`             // e.g., "Meditation", "Exercise"
-	Completed bool   `json:"completed"`        // Was it done today?
-	Duration  int    `json:"duration_minutes"` // How long (optional)
-	StartTime string `json:"start_time"`       // HH:MM format (optional)
+	ID        int64      `gorm:"primaryKey" json:"id"`
+	UserID    int64      `json:"user_id"`
+	Date      time.Time  `json:"date"`
+	Tasks     []byte     `gorm:"type:jsonb" json:"tasks"`
+	Notes     string     `json:"notes"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+	SyncedAt  *time.Time `json:"synced_at"`
 }
 
 // ============= FOOD LOG MODEL =============
-// Tracks food consumption throughout the day
 type FoodLog struct {
-	ID        int          `gorm:"primaryKey" json:"id"`
-	UserID    int          `json:"user_id"`   // Which user
-	Date      time.Time    `json:"date"`      // Which day
-	Meal      string       `json:"meal"`      // Type: "breakfast", "lunch", "dinner", "snack"
-	FoodItem  string       `json:"food_item"` // What was eaten
-	Calories  int          `json:"calories"`  // Estimated calories
-	Protein   float64      `json:"protein"`   // In grams
-	Carbs     float64      `json:"carbs"`     // In grams
-	Fat       float64      `json:"fat"`       // In grams
-	Notes     string       `json:"notes"`     // Additional details
-	CreatedAt time.Time    `json:"created_at"`
-	UpdatedAt time.Time    `json:"updated_at"`
-	SyncedAt  sql.NullTime `json:"synced_at"` // When synced to cloud
+	ID        int64      `gorm:"primaryKey" json:"id"`
+	UserID    int64      `json:"user_id"`
+	Date      time.Time  `json:"date"`
+	Meal      string     `json:"meal"`
+	FoodItem  string     `json:"food_item"`
+	Calories  int        `json:"calories"`
+	Protein   float64    `json:"protein"`
+	Carbs     float64    `json:"carbs"`
+	Fat       float64    `json:"fat"`
+	Notes     string     `json:"notes"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+	SyncedAt  *time.Time `json:"synced_at"`
 }
 
 // ============= ACTIVITY TARGET MODEL =============
-// Represents daily/weekly goals
 type ActivityTarget struct {
-	ID        int          `gorm:"primaryKey" json:"id"`
-	UserID    int          `json:"user_id"`    // Which user
-	Title     string       `json:"title"`      // e.g., "Walk 10000 steps"
-	Category  string       `json:"category"`   // "fitness", "health", "learning", "work"
-	Goal      int          `json:"goal"`       // Target number
-	Current   int          `json:"current"`    // Current progress
-	Unit      string       `json:"unit"`       // "steps", "pages", "hours", "entries"
-	Frequency string       `json:"frequency"`  // "daily", "weekly", "monthly"
-	Status    string       `json:"status"`     // "active", "completed", "abandoned"
-	StartDate time.Time    `json:"start_date"` // When target starts
-	EndDate   sql.NullTime `json:"end_date"`   // When target ends (NULL = ongoing)
-	CreatedAt time.Time    `json:"created_at"`
-	UpdatedAt time.Time    `json:"updated_at"`
-	SyncedAt  sql.NullTime `json:"synced_at"` // When synced to cloud
+	ID        int64      `gorm:"primaryKey" json:"id"`
+	UserID    int64      `json:"user_id"`
+	Title     string     `json:"title"`
+	Category  string     `json:"category"`
+	Goal      int        `json:"goal"`
+	Current   int        `json:"current"`
+	Unit      string     `json:"unit"`
+	Frequency string     `json:"frequency"`
+	Status    string     `json:"status"`
+	StartDate *time.Time `json:"start_date"`
+	EndDate   *time.Time `json:"end_date"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+	SyncedAt  *time.Time `json:"synced_at"`
 }
 
 // ============= COURSE MODEL =============
-// Tracks courses user is learning
 type Course struct {
-	ID               int          `gorm:"primaryKey" json:"id"`
-	UserID           int          `json:"user_id"`           // Which user
-	Title            string       `json:"title"`             // Course name
-	Platform         string       `json:"platform"`          // "Udemy", "Coursera", "YouTube", "Local"
-	Category         string       `json:"category"`          // "programming", "design", "business", etc.
-	Status           string       `json:"status"`            // "enrolled", "completed", "dropped"
-	Progress         int          `json:"progress"`          // Percentage (0-100)
-	TotalLessons     int          `json:"total_lessons"`     // Total lessons/sections
-	CompletedLessons int          `json:"completed_lessons"` // Lessons completed
-	Notes            string       `json:"notes"`             // User notes/summary
-	EnrolledAt       time.Time    `json:"enrolled_at"`       // When joined the course
-	CompletedAt      sql.NullTime `json:"completed_at"`      // When finished (NULL = not done)
-	CreatedAt        time.Time    `json:"created_at"`
-	UpdatedAt        time.Time    `json:"updated_at"`
-	SyncedAt         sql.NullTime `json:"synced_at"` // When synced to cloud
+	ID               int64      `gorm:"primaryKey" json:"id"`
+	UserID           int64      `json:"user_id"`
+	Title            string     `json:"title"`
+	Platform         string     `json:"platform"`
+	Category         string     `json:"category"`
+	Status           string     `json:"status"`
+	Progress         int        `json:"progress"`
+	TotalLessons     int        `json:"total_lessons"`
+	CompletedLessons int        `json:"completed_lessons"`
+	Notes            string     `json:"notes"`
+	EnrolledAt       time.Time  `json:"enrolled_at"`
+	CompletedAt      *time.Time `json:"completed_at"`
+	CreatedAt        time.Time  `json:"created_at"`
+	UpdatedAt        time.Time  `json:"updated_at"`
+	SyncedAt         *time.Time `json:"synced_at"`
 }
 
 // ============= JOB APPLICATION MODEL =============
-// Tracks job applications (Online Feature Only)
 type JobApplication struct {
-	ID          int          `gorm:"primaryKey" json:"id"`
-	UserID      int          `json:"user_id"`      // Which user
-	CompanyName string       `json:"company_name"` // Company name
-	JobTitle    string       `json:"job_title"`    // Position applied for
-	JobURL      string       `json:"job_url"`      // Link to the job posting
-	Status      string       `json:"status"`       // "applied", "rejected", "interview", "offered"
-	Notes       string       `json:"notes"`        // Interview feedback, salary, etc.
-	AppliedAt   time.Time    `json:"applied_at"`   // When you applied
-	CreatedAt   time.Time    `json:"created_at"`
-	UpdatedAt   time.Time    `json:"updated_at"`
-	SyncedAt    sql.NullTime `json:"synced_at"` // When synced to cloud
+	ID          int64      `gorm:"primaryKey" json:"id"`
+	UserID      int64      `json:"user_id"`
+	CompanyName string     `json:"company_name"`
+	JobTitle    string     `json:"job_title"`
+	JobURL      string     `json:"job_url"`
+	Status      string     `json:"status"`
+	Notes       string     `json:"notes"`
+	AppliedAt   time.Time  `json:"applied_at"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
+	SyncedAt    *time.Time `json:"synced_at"`
 }
 
 // ============= SYNC QUEUE MODEL =============
-// Tracks pending offline changes waiting to sync
 type SyncQueue struct {
-	ID        int          `gorm:"primaryKey" json:"id"`
-	UserID    int          `json:"user_id"`                // Which user
-	Table     string       `json:"table"`                  // Which table changed: "food_logs", "morning_routines", etc.
-	Action    string       `json:"action"`                 // "create", "update", "delete"
-	RecordID  int          `json:"record_id"`              // ID of the changed record
-	Data      string       `gorm:"type:jsonb" json:"data"` // The actual data being saved (in JSON)
-	CreatedAt time.Time    `json:"created_at"`
-	SyncedAt  sql.NullTime `json:"synced_at"` // NULL = pending, has time = already synced
+	ID        int64      `gorm:"primaryKey" json:"id"`
+	UserID    int64      `gorm:"index:idx_user_sync" json:"user_id"`
+	TableName string     `json:"table_name"`
+	Action    string     `json:"action"`
+	RecordID  int64      `json:"record_id"`
+	Data      []byte     `gorm:"type:jsonb" json:"data"`
+	CreatedAt time.Time  `json:"created_at"`
+	SyncedAt  *time.Time `gorm:"index:idx_synced" json:"synced_at"`
 }
 
-// ============= HOW TO USE THESE MODELS =============
-/*
-
-Example 1: Creating a Morning Routine
------------------------------------
-routine := &models.MorningRoutine{
-    UserID: 1,
-    Date: time.Today(),
-    Tasks: `[
-        {"name": "Meditation", "completed": true, "duration_minutes": 10},
-        {"name": "Exercise", "completed": false, "duration_minutes": 30}
-    ]`,
-    Notes: "Skipped exercise due to headache",
+// ============= HABIT MODEL =============
+type Habit struct {
+	ID          int64     `gorm:"primaryKey" json:"id"`
+	UserID      int64     `json:"user_id"`
+	Title       string    `json:"title"`
+	Description string    `json:"description"`
+	Category    string    `json:"category"`
+	Frequency   string    `json:"frequency"`
+	TargetDays  int       `json:"target_days"`
+	Color       string    `json:"color"`
+	Icon        string    `json:"icon"`
+	IsActive    bool      `json:"is_active"`
+	CreatedAt   time.Time `json:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at"`
 }
 
-Example 2: Creating a Food Log
------------------------------------
-foodLog := &models.FoodLog{
-    UserID: 1,
-    Date: time.Today(),
-    Meal: "breakfast",
-    FoodItem: "Eggs and Toast",
-    Calories: 350,
-    Protein: 18,
-    Carbs: 35,
-    Fat: 12,
+// ============= HABIT LOG MODEL =============
+type HabitLog struct {
+	ID        int64     `gorm:"primaryKey" json:"id"`
+	HabitID   int64     `json:"habit_id"`
+	UserID    int64     `json:"user_id"`
+	Date      time.Time `json:"date"`
+	Completed bool      `json:"completed"`
+	Notes     string    `json:"notes"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
-Example 3: Creating Activity Target
------------------------------------
-target := &models.ActivityTarget{
-    UserID: 1,
-    Title: "Walk 10,000 steps daily",
-    Category: "fitness",
-    Goal: 10000,
-    Unit: "steps",
-    Frequency: "daily",
-    Status: "active",
-    StartDate: time.Today(),
+// ============= WATER LOG MODEL =============
+type WaterLog struct {
+	ID        int64     `gorm:"primaryKey" json:"id"`
+	UserID    int64     `json:"user_id"`
+	Date      time.Time `json:"date"`
+	AmountML  int       `json:"amount_ml"`
+	LoggedAt  time.Time `json:"logged_at"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
-Example 4: Creating Sync Queue Entry (when offline)
------------------------------------
-syncEntry := &models.SyncQueue{
-    UserID: 1,
-    Table: "food_logs",
-    Action: "create",
-    RecordID: 42,
-    Data: `{"meal": "breakfast", "calories": 350}`,
+// ============= WATER GOAL MODEL =============
+type WaterGoal struct {
+	ID          int64     `gorm:"primaryKey" json:"id"`
+	UserID      int64     `gorm:"uniqueIndex" json:"user_id"`
+	DailyGoalML int       `json:"daily_goal_ml"`
+	UpdatedAt   time.Time `json:"updated_at"`
 }
 
-*/
+// ============= SLEEP LOG MODEL =============
+type SleepLog struct {
+	ID              int64     `gorm:"primaryKey" json:"id"`
+	UserID          int64     `json:"user_id"`
+	Date            time.Time `json:"date"`
+	SleepTime       time.Time `json:"sleep_time"`
+	WakeTime        time.Time `json:"wake_time"`
+	DurationMinutes int       `json:"duration_minutes"`
+	Quality         int       `json:"quality"`
+	Notes           string    `json:"notes"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
+}
+
+// ============= NOTIFICATION MODEL =============
+type Notification struct {
+	ID           int64      `gorm:"primaryKey" json:"id"`
+	UserID       int64      `gorm:"index:idx_user_notifications" json:"user_id"`
+	Title        string     `json:"title"`
+	Message      string     `json:"message"`
+	Type         string     `json:"type"`     // reminder, alert, achievement, goal, message
+	Priority     string     `json:"priority"` // low, normal, high, urgent
+	RelatedTable string     `json:"related_table"`
+	RelatedID    *int64     `json:"related_id"`
+	IsRead       bool       `json:"is_read"`
+	ReadAt       *time.Time `json:"read_at"`
+	ScheduledAt  *time.Time `json:"scheduled_at"`
+	CreatedAt    time.Time  `json:"created_at"`
+}
+
+// ============= HABIT STREAK MODEL =============
+type HabitStreak struct {
+	ID            int64      `gorm:"primaryKey" json:"id"`
+	UserID        int64      `gorm:"index:idx_user_streaks" json:"user_id"`
+	HabitName     string     `json:"habit_name"`
+	RelatedTable  string     `json:"related_table"`
+	CurrentStreak int        `json:"current_streak"`
+	BestStreak    int        `json:"best_streak"`
+	LastCompleted *time.Time `json:"last_completed_at"`
+	StreakStarted *time.Time `json:"streak_started_at"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
+}
+
+// ============= WEEKLY REPORT MODEL =============
+type WeeklyReport struct {
+	ID                           int64     `gorm:"primaryKey" json:"id"`
+	UserID                       int64     `gorm:"index:idx_user_weekly_reports" json:"user_id"`
+	WeekStart                    time.Time `json:"week_start"`
+	WeekEnd                      time.Time `json:"week_end"`
+	TotalCalories                int       `json:"total_calories"`
+	AvgCaloriesPerDay            float64   `json:"avg_calories_per_day"`
+	CaloriesGoalMet              bool      `json:"calories_goal_met"`
+	MorningRoutineCompletionRate float64   `json:"morning_routine_completion_rate"`
+	CompletedGoals               int       `json:"completed_goals"`
+	TotalGoals                   int       `json:"total_goals"`
+	FoodLogsCount                int       `json:"food_logs_count"`
+	CoursesHoursSpent            float64   `json:"courses_hours_spent"`
+	Summary                      string    `json:"summary"`
+	CreatedAt                    time.Time `json:"created_at"`
+}
+
+// ============= ANALYTICS CACHE MODEL =============
+type AnalyticsCache struct {
+	ID          int64      `gorm:"primaryKey" json:"id"`
+	UserID      int64      `gorm:"index:idx_user_analytics" json:"user_id"`
+	MetricName  string     `json:"metric_name"`
+	MetricValue []byte     `gorm:"type:jsonb" json:"metric_value"`
+	PeriodType  string     `json:"period_type"` // daily, weekly, monthly, yearly
+	PeriodDate  *time.Time `json:"period_date"`
+	CachedAt    time.Time  `json:"cached_at"`
+	ExpiresAt   *time.Time `json:"expires_at"`
+}
+
+// ============= UPDATE USER MODEL WITH NEW FIELDS =============
+type UserProfile struct {
+	ID               int64     `gorm:"primaryKey" json:"id"`
+	UserID           int64     `gorm:"uniqueIndex" json:"user_id"`
+	DailyCalorieGoal int       `json:"daily_calorie_goal"`
+	PreferredUnit    string    `json:"preferred_unit"` // kg, lbs
+	Theme            string    `json:"theme"`          // light, dark
+	NotificationsOn  bool      `json:"notifications_on"`
+	UpdatedAt        time.Time `json:"updated_at"`
+}
+
+// ============= DTO MODELS FOR API RESPONSES =============
+
+// DashboardStats - Daily statistics for dashboard
+type DashboardStats struct {
+	Date                         string       `json:"date"`
+	TotalCalories                int          `json:"total_calories"`
+	CaloriesGoal                 int          `json:"calories_goal"`
+	CaloriesRemaining            int          `json:"calories_remaining"`
+	MacroBreakdown               MacroStats   `json:"macro_breakdown"`
+	MorningRoutineCompleted      bool         `json:"morning_routine_completed"`
+	MorningRoutineCompletionRate float64      `json:"morning_routine_completion_rate"`
+	ActiveGoals                  int          `json:"active_goals"`
+	CompletedGoals               int          `json:"completed_goals"`
+	StreakData                   []StreakInfo `json:"streak_data"`
+}
+
+type MacroStats struct {
+	Protein float64 `json:"protein"`
+	Carbs   float64 `json:"carbs"`
+	Fat     float64 `json:"fat"`
+}
+
+type StreakInfo struct {
+	HabitName     string `json:"habit_name"`
+	CurrentStreak int    `json:"current_streak"`
+	BestStreak    int    `json:"best_streak"`
+}
+
+// WeeklyAnalytics - Week comparison data
+type WeeklyAnalytics struct {
+	CurrentWeek  WeeklyReport   `json:"current_week"`
+	PreviousWeek WeeklyReport   `json:"previous_week"`
+	Improvement  WeekComparison `json:"improvement"`
+}
+
+type WeekComparison struct {
+	CaloriesChange       float64 `json:"calories_change"`
+	CompletionRateChange float64 `json:"completion_rate_change"`
+	GoalProgressChange   float64 `json:"goal_progress_change"`
+	StreakImprovement    int     `json:"streak_improvement"`
+}
+
+// AnalyticsReport - Full analytics for a user
+type AnalyticsReport struct {
+	UserId              int64            `json:"user_id"`
+	Period              string           `json:"period"` // daily, weekly, monthly
+	DailyStats          []DashboardStats `json:"daily_stats"`
+	WeeklyComparison    WeeklyAnalytics  `json:"weekly_comparison"`
+	TopAchievements     []string         `json:"top_achievements"`
+	AreasForImprovement []string         `json:"areas_for_improvement"`
+	RecommendedActions  []string         `json:"recommended_actions"`
+}

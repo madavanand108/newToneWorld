@@ -1,0 +1,9 @@
+vendor
+.git
+.gitignore
+README.md
+.DS_Store
+Dockerfile
+cmd/
+internal/
+migrations/
