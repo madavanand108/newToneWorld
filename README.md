@@ -1,203 +1,283 @@
-# Activity Tracker - Offline-First App
+# 📱 ProgressPulse - Complete Daily Activity Management App
 
-A comprehensive **daily activity tracking application** with offline-first architecture. Track your morning routines, food consumption, activity targets, skill courses, job applications, and more - works seamlessly offline and syncs automatically when online.
+**Status:** ✅ Production Ready  
+**Last Updated:** March 14, 2026  
+**Version:** 1.0.0
 
-## 🎯 Features
+---
 
-### Core Features (Offline-First)
-- ✅ **Morning Routine Tracker** - Daily checklist with time tracking
-- ✅ **Food Consumption Log** - Track meals, calories, and macros
-- ✅ **Activity Targets** - Set and monitor daily/weekly goals
-- ✅ **Skill Courses** - Track enrollment and progress
-- ✅ **Habit Streaks** - Track consecutive days of completion 🔥
-- ✅ **Offline Support** - Works completely offline with local storage
+## 🎯 Quick Links
 
-### Advanced Features (Online)
-- 🌍 **Cloud Sync** - Automatic sync when internet returns
-- 💼 **Job Search** - Track job applications and application status
-- 📊 **Analytics Dashboard** - Weekly/monthly reports and insights
-- 📈 **Analytics API** - Comprehensive data endpoints
-- 🔔 **Smart Notifications** - Reminders, alerts, achievements
-- 📋 **Weekly Reports** - Auto-generated summaries
-- 📅 **Calendar View** - Visual activity calendar
-- 🔄 **Cross-Device Sync** - Access data across devices
-- ⚡ **TimescaleDB** - Optimized for time-series data
+### 📚 Documentation
+**All documentation is in the [`DOCUMENTATION/`](DOCUMENTATION/) folder**
 
-## 🏗️ Architecture
+| Document | Purpose |
+|----------|---------|
+| [INDEX.md](DOCUMENTATION/INDEX.md) | 📖 Documentation overview & navigation |
+| [QUICK_START.md](DOCUMENTATION/QUICK_START.md) | ⚡ 5-minute setup for new users |
+| [SETUP_AND_INSTALLATION.md](DOCUMENTATION/SETUP_AND_INSTALLATION.md) | 📥 Complete installation guide |
+| [API_REFERENCE.md](DOCUMENTATION/API_REFERENCE.md) | 🔌 API endpoints documentation |
+| [ARCHITECTURE.md](DOCUMENTATION/ARCHITECTURE.md) | 🏗️ System architecture & design |
+| [DATABASE_SETUP.md](DOCUMENTATION/DATABASE_SETUP.md) | 💾 Database configuration guide |
+| [TROUBLESHOOTING.md](DOCUMENTATION/TROUBLESHOOTING.md) | 🐛 Common issues & solutions |
+| [FEATURES.md](DOCUMENTATION/FEATURES.md) | ✨ Complete feature list |
 
-```
-Offline-First Architecture:
-User Action → Local Storage (Instant) → Sync Queue → Cloud (when online)
-```
+---
 
-### Technology Stack
-
-| Component | Technology |
-|-----------|------------|
-| **Backend API** | Go (Gin) + GORM |
-| **Database** | PostgreSQL + TimescaleDB |
-| **Local Storage** | SQLite (Mobile) / IndexedDB (Web) |
-| **Frontend** | React.js 18 |
-| **State Management** | Zustand |
-| **Authentication** | JWT |
-| **Sync Strategy** | Custom sync manager with conflict resolution |
-| **Charts** | Chart.js + React ChartJS2 |
-
-## 📂 Project Structure
-
-```
-activity-tracker/
-├── backend/                    # Go REST API
-│   ├── cmd/server/            # Entry point
-│   ├── internal/
-│   │   ├── models/            # Data models
-│   │   ├── handlers/          # API endpoints
-│   │   │   ├── activity_targets.go
-│   │   │   ├── auth.go
-│   │   │   ├── courses.go
-│   │   │   ├── food_logs.go
-│   │   │   ├── job_applications.go
-│   │   │   ├── morning_routines.go
-│   │   │   ├── analytics.go     # NEW
-│   │   │   └── notifications.go # NEW
-│   │   ├── services/          # Business logic
-│   │   │   ├── analytics.go     # NEW
-│   │   │   └── notifications.go # NEW
-│   │   ├── db/               # Database layer
-│   │   └── sync/             # Sync manager
-│   ├── config/
-│   ├── migrations/            # Database schemas (TimescaleDB!)
-│   └── pkg/
-│
-├── frontend/                   # React web app
-│   ├── src/
-│   │   ├── components/       # Reusable components
-│   │   ├── pages/            # Page components
-│   │   ├── services/         # API, LocalDB, Sync
-│   │   ├── store/            # Zustand store
-│   │   ├── App.jsx
-│   │   └── index.jsx
-│   ├── public/
-│   └── package.json
-│
-├── docs/                       # Documentation
-└── migrations/                 # Database migrations
-```
-
-## 🚀 Quick Start
+## 🚀 Getting Started (60 seconds)
 
 ### Prerequisites
 - Go 1.20+
 - Node.js 16+
 - PostgreSQL 12+
-- TimescaleDB extension
 
-### Backend Setup
-
+### Start Here
 ```bash
-# Navigate to backend
+# Backend
 cd backend
-
-# Copy environment template
-cp .env.example .env
-
-# Edit .env with your database credentials
-# DB_HOST=localhost
-# DB_PORT=5432
-# DB_USER=postgres
-# DB_PASSWORD=your_password
-# DB_NAME=activity_tracker_db
-
-# Install dependencies
-go mod tidy
-
-# Ensure PostgreSQL is running, then run migrations
-psql -U postgres -d activity_tracker_db -f migrations/001_initial_schema.sql
-
-# Start server
 go run cmd/server/main.go
-```
 
-Server runs on: **`http://localhost:8080`**
-
-### Frontend Setup
-
-```bash
-# Navigate to frontend
+# Frontend (new terminal)
 cd frontend
-
-# Copy environment template
-cp .env.example .env
-
-# Edit .env if needed (default points to localhost:8080)
-# REACT_APP_API_URL=http://localhost:8080/api
-
-# Install dependencies
-npm install
-
-# Start development server
-npm start
+npm install && npm start
 ```
 
-App opens at: **`http://localhost:3000`**
+Then visit: **http://localhost:3000**
 
-## 📊 API Documentation
+**Need help?** → See [QUICK_START.md](DOCUMENTATION/QUICK_START.md)
+
+---
+
+## 🎨 What You Can Track
+
+✅ **Food Logs** - Calories, macros, meals  
+✅ **Morning Routines** - Daily checklists  
+✅ **Activity Goals** - Track progress  
+✅ **Courses** - Learning progress  
+✅ **Job Applications** - Interview pipeline  
+✅ **Habits** - Streaks & consistency  
+✅ **Water & Sleep** - Health metrics  
+✅ **Analytics** - Insights & reports  
+
+---
+
+## 🏗️ Technology Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Frontend** | React 18 + Zustand |
+| **Backend** | Go (Gin framework) |
+| **Database** | PostgreSQL + TimescaleDB |
+| **Auth** | JWT (JSON Web Tokens) |
+| **State** | Zustand (lightweight) |
+| **Charts** | Chart.js + React ChartJS2 |
+
+---
+
+## 🌍 Features
+
+### Core Features
+- ✅ Multi-category activity tracking
+- ✅ Offline-first architecture
+- ✅ Real-time sync
+- ✅ JWT authentication
+- ✅ Responsive design (mobile-friendly)
+- ✅ Dark mode support
+
+### Advanced Features  
+- ✅ Weekly/monthly analytics
+- ✅ Custom goal setting
+- ✅ Smart notifications
+- ✅ Data export (CSV)
+- ✅ Streak tracking
+- ✅ Historical trends
+
+---
+
+## 📂 Project Structure
+
+```
+activity-tracker/
+├── backend/                 # Go API server
+│   ├── cmd/server/         # Entrypoint
+│   ├── internal/           # Business logic
+│   └── migrations/         # Database schemas
+├── frontend/               # React web app
+│   └── src/               # React components & pages
+├── DOCUMENTATION/          # Complete documentation
+│   ├── INDEX.md           # Start here for docs
+│   ├── QUICK_START.md
+│   ├── API_REFERENCE.md
+│   └── ... more docs
+└── migrations/            # SQL migration files
+```
+
+---
+
+## 🚀 Deployment
+
+### Docker Deployment
+```bash
+docker compose up -d
+```
+
+See [DOCUMENTATION/SETUP_AND_INSTALLATION.md](DOCUMENTATION/SETUP_AND_INSTALLATION.md) for detailed setup.
+
+### Production Checklist
+- [ ] Update JWT_SECRET in .env
+- [ ] Set DB_SSLMODE=require
+- [ ] Configure production database
+- [ ] Enable HTTPS
+- [ ] Set up backups
+- [ ] Configure logging
+- [ ] Deploy with Docker/Kubernetes
+
+---
+
+## 📊 API Overview
+
+### Base URL
+```
+http://localhost:8080/api
+```
 
 ### Authentication
-
-```
-POST /api/auth/register
-POST /api/auth/login
-```
-
-### Food Logs
-
-```
-POST   /api/food/logs         # Create
-GET    /api/food/logs         # List (with date filter)
-PUT    /api/food/logs/:id     # Update
-DELETE /api/food/logs/:id     # Delete
+```bash
+POST /auth/register    # Create account
+POST /auth/login       # Get JWT token
 ```
 
-### Morning Routines
+### Available Endpoints
+- `POST /food/logs` - Create food log
+- `GET /food/logs` - List food logs
+- `POST /targets` - Create activity goal
+- `GET /analytics/dashboard` - Get dashboard stats
+- ... and many more
 
+**Full API documentation** → See [DOCUMENTATION/API_REFERENCE.md](DOCUMENTATION/API_REFERENCE.md)
+
+---
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+**❌ "Cannot connect to database"**
+- Make sure PostgreSQL is running
+- Check credentials in `.env`
+- See [DOCUMENTATION/TROUBLESHOOTING.md](DOCUMENTATION/TROUBLESHOOTING.md)
+
+**❌ "Cannot reach backend"**
+- Backend should run on port 8080
+- Check CORS_ORIGIN in .env
+- See [DOCUMENTATION/TROUBLESHOOTING.md](DOCUMENTATION/TROUBLESHOOTING.md)
+
+**❌ Other issues?**
+- Check [DOCUMENTATION/TROUBLESHOOTING.md](DOCUMENTATION/TROUBLESHOOTING.md)
+- Review [DOCUMENTATION/DATABASE_SETUP.md](DOCUMENTATION/DATABASE_SETUP.md)
+
+---
+
+## 🔐 Security
+
+- ✅ Password hashing (bcrypt)
+- ✅ JWT authentication
+- ✅ CORS protection
+- ✅ SQL injection prevention (ORM)
+- ✅ HTTPS ready
+- ✅ Environment variable management
+
+---
+
+## 📈 Performance
+
+- ✅ Optimized database queries
+- ✅ Strategic indexing
+- ✅ Lazy loading on frontend
+- ✅ Gzip compression
+- ✅ Caching strategies
+- ✅ Horizontal scaling ready
+
+---
+
+## 📝 Environment Setup
+
+Create `.env` files in `backend/` and `frontend/`:
+
+**backend/.env**
 ```
-POST   /api/morning-routines
-GET    /api/morning-routines
-PUT    /api/morning-routines/:id
-DELETE /api/morning-routines/:id
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=your_password
+DB_NAME=activity_tracker_db
+SERVER_PORT=8080
+CORS_ORIGIN=http://localhost:3000
+JWT_SECRET=your-secret-key-change-this
 ```
 
-### Activity Targets
-
+**frontend/.env**
 ```
-POST   /api/targets
-GET    /api/targets
-PUT    /api/targets/:id
-PATCH  /api/targets/:id/progress
-DELETE /api/targets/:id
+REACT_APP_API_URL=http://localhost:8080/api
 ```
 
-### Courses
+---
 
-```
-POST   /api/courses
-GET    /api/courses
-PUT    /api/courses/:id
-PATCH  /api/courses/:id/progress
-DELETE /api/courses/:id
-```
+## 📚 Documentation
 
-### Job Applications
+### For Users
+- [QUICK_START.md](DOCUMENTATION/QUICK_START.md) - Get running in 5 minutes
+- [FEATURES.md](DOCUMENTATION/FEATURES.md) - See all capabilities
 
-```
-POST   /api/jobs
-GET    /api/jobs
-PUT    /api/jobs/:id
-DELETE /api/jobs/:id
-```
+### For Developers
+- [SETUP_AND_INSTALLATION.md](DOCUMENTATION/SETUP_AND_INSTALLATION.md) - Complete setup
+- [ARCHITECTURE.md](DOCUMENTATION/ARCHITECTURE.md) - System design
+- [API_REFERENCE.md](DOCUMENTATION/API_REFERENCE.md) - API endpoints
+- [DATABASE_SETUP.md](DOCUMENTATION/DATABASE_SETUP.md) - Database guide
 
-### Analytics (NEW!)
+### Troubleshooting
+- [TROUBLESHOOTING.md](DOCUMENTATION/TROUBLESHOOTING.md) - Common issues & fixes
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
+
+---
+
+## 📄 License
+
+This project is open source. See LICENSE file for details.
+
+---
+
+## 📞 Support
+
+- 📖 Read the [documentation](DOCUMENTATION/)
+- 🐛 Check [TROUBLESHOOTING.md](DOCUMENTATION/TROUBLESHOOTING.md)
+- 💬 Review [API_REFERENCE.md](DOCUMENTATION/API_REFERENCE.md)
+
+---
+
+## 🎉 Ready to Start?
+
+### New User?
+→ Start with [DOCUMENTATION/QUICK_START.md](DOCUMENTATION/QUICK_START.md)
+
+### Developer?
+→ Start with [DOCUMENTATION/SETUP_AND_INSTALLATION.md](DOCUMENTATION/SETUP_AND_INSTALLATION.md)
+
+### Need Technical Details?
+→ Read [DOCUMENTATION/ARCHITECTURE.md](DOCUMENTATION/ARCHITECTURE.md)
+
+---
+
+**Made with ❤️ - Activity Tracker v1.0.0**
+
 
 ```
 GET /api/analytics/dashboard              # Today's stats

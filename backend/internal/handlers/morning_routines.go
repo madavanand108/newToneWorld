@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"activity-tracker/internal/db"
-	"activity-tracker/internal/models"
+	"vitality-pulse/internal/db"
+	"vitality-pulse/internal/models"
 
 	"github.com/gin-gonic/gin"
 )

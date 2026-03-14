@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"activity-tracker/internal/services"
+	"vitality-pulse/internal/services"
 	"net/http"
 	"strconv"
 	"time"

@@ -21,11 +21,15 @@ import Habits from './pages/Habits';
 import Water from './pages/Water';
 import Sleep from './pages/Sleep';
 import { syncData } from './services/syncService';
+import useWebSocket from './hooks/useWebSocket';
 import './App.css';
 
 function App() {
   const darkMode = useAppStore((state) => state.darkMode);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  // Initialize Real-time Notifications
+  useWebSocket(isAuthenticated);
 
   useEffect(() => {
     // Set dark mode class

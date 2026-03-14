@@ -1,8 +1,8 @@
 package handlers
 
 import (
-	"activity-tracker/config"
-	"activity-tracker/pkg/auth"
+	"vitality-pulse/config"
+	"vitality-pulse/pkg/auth"
 	"net/http"
 	"strings"
 

@@ -14,7 +14,7 @@ on:
 env:
   NODE_VERSION: '18'
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}/activity-tracker-frontend
+  IMAGE_NAME: ${{ github.repository }}/progress-pulse-frontend
 
 jobs:
   build:

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuthStore, useAppStore } from '../store/store';
+import SyncStatus from './SyncStatus';
 import './Layout.css';
 
 function Layout() {
@@ -34,7 +35,7 @@ function Layout() {
       {/* Sidebar */}
       <aside className={`sidebar ${sidebarOpen ? 'open' : 'closed'}`}>
         <div className="sidebar-header">
-          <h1>Activity Tracker</h1>
+          <h1>ProgressPulse</h1>
           <button className="sidebar-toggle" onClick={toggleSidebar}>
             {sidebarOpen ? '←' : '→'}
           </button>
@@ -81,10 +82,7 @@ function Layout() {
             ☰
           </button>
           <div className="top-bar-right">
-            <span className="sync-status">
-              {/* Sync indicator - update based on syncInProgress */}
-              ✓ Synced
-            </span>
+            <SyncStatus />
           </div>
         </header>
 

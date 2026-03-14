@@ -1,8 +1,10 @@
 package services
 
 import (
-	"activity-tracker/internal/db"
-	"activity-tracker/internal/models"
+	"vitality-pulse/internal/db"
+	"vitality-pulse/internal/models"
+	"vitality-pulse/internal/ws"
+	"encoding/json"
 	"fmt"
 	"log"
 	"time"
@@ -12,7 +14,12 @@ import (
 
 // NotificationService handles notifications
 type NotificationService struct {
-	db *gorm.DB
+	db  *gorm.DB
+	hub *ws.Hub
+}
+
+func (s *NotificationService) SetHub(h *ws.Hub) {
+	s.hub = h
 }
 
 func NewNotificationService() *NotificationService {
@@ -24,7 +31,13 @@ func NewNotificationService() *NotificationService {
 // CreateNotification creates a new notification
 func (s *NotificationService) CreateNotification(notification *models.Notification) error {
 	notification.CreatedAt = time.Now()
-	return s.db.Create(notification).Error
+	err := s.db.Create(notification).Error
+	if err == nil && s.hub != nil {
+		// Broadcast new notification
+		payload, _ := json.Marshal(notification)
+		s.hub.BroadcastToUser(notification.UserID, payload)
+	}
+	return err
 }
 
 // SendReminder sends a scheduled reminder notification
@@ -137,8 +150,7 @@ func (s *NotificationService) ScheduleDailyReminders(userID int64) error {
 	}
 
 	for _, reminder := range reminders {
-		parts := len(reminder.time) // Use this to parse time HH:MM
-		hour, minute := 8, 0        // Default morning
+		hour, minute := 8, 0 // Default morning
 		fmt.Sscanf(reminder.time, "%d:%d", &hour, &minute)
 
 		scheduledTime := time.Now().

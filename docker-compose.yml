@@ -4,7 +4,7 @@ services:
   postgres:
     image: postgres:15-alpine
     environment:
-      POSTGRES_DB: activity_tracker
+      POSTGRES_DB: vitality_pulse
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
@@ -23,7 +23,7 @@ services:
   timescaledb:
     image: timescale/timescaledb:latest-pg15
     environment:
-      POSTGRES_DB: activity_tracker
+      POSTGRES_DB: vitality_pulse
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
@@ -48,7 +48,7 @@ services:
       DB_PORT: 5432
       DB_USER: postgres
       DB_PASSWORD: postgres
-      DB_NAME: activity_tracker
+      DB_NAME: vitality_pulse
       JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-in-production}
       SERVER_PORT: 8080
     ports:

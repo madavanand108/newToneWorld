@@ -48,7 +48,7 @@ function Register() {
   return (
     <div className="auth-container">
       <div className="auth-card">
-        <h1>Activity Tracker</h1>
+        <h1>VitalityPulse</h1>
         <p className="subtitle">Create your account</p>
 
         <form onSubmit={handleSubmit} className="auth-form">

@@ -1,17 +1,18 @@
 package services
 
 import (
-	"activity-tracker/internal/db"
-	"activity-tracker/internal/models"
+	"vitality-pulse/internal/db"
+	"vitality-pulse/internal/models"
 	"fmt"
 	"time"
 
 	"gorm.io/datatypes"
+	"gorm.io/gorm"
 )
 
 // AnalyticsService handles all analytics calculations
 type AnalyticsService struct {
-	db *db.DB
+	db *gorm.DB
 }
 
 func NewAnalyticsService() *AnalyticsService {
@@ -105,9 +106,11 @@ func (s *AnalyticsService) GetWeeklyStats(userID int64, weekStart time.Time) (*m
 	}
 
 	// Get food logs count
+	var foodLogsCount int64
 	s.db.Model(&models.FoodLog{}).
 		Where("user_id = ? AND date BETWEEN ? AND ?", userID, weekStart, weekEnd).
-		Count(&report.FoodLogsCount)
+		Count(&foodLogsCount)
+	report.FoodLogsCount = int(foodLogsCount)
 
 	// Get morning routine completion rate
 	var routinesCount, completedRoutines int64

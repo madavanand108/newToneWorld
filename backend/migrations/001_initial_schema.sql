@@ -1,5 +1,5 @@
 -- ====================================================================
--- DATABASE SCHEMA FOR ACTIVITY TRACKER WITH TIMESCALEDB
+-- DATABASE SCHEMA FOR PROGRESSPULSE WITH TIMESCALEDB
 -- This SQL creates all tables needed for the application
 -- ====================================================================
 

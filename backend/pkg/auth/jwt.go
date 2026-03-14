@@ -1,7 +1,7 @@
 package auth
 
 import (
-	"activity-tracker/config"
+	"vitality-pulse/config"
 	"fmt"
 	"time"
 

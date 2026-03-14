@@ -102,6 +102,7 @@ export const API = {
   generateReport: (type) => client.post('/analytics/report', {}, { params: { type } }),
   exportAnalytics: (format, period) => client.get('/analytics/export', { params: { format, period } }),
   getAnalyticsOverview: () => client.get('/analytics/overview'),
+  downloadPDFReport: () => client.get('/analytics/report/pdf', { responseType: 'blob' }),
 
   // Notifications
   getNotifications: (limit = 20, offset = 0) => client.get('/notifications', { params: { limit, offset } }),

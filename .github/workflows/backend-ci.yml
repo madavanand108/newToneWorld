@@ -14,7 +14,7 @@ on:
 env:
   GO_VERSION: '1.21'
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}/activity-tracker-backend
+  IMAGE_NAME: ${{ github.repository }}/progress-pulse-backend
 
 jobs:
   build:
@@ -37,7 +37,7 @@ jobs:
       - name: Build
         run: |
           cd backend
-          go build -o activity-tracker-api cmd/server/main.go
+          go build -o progress-pulse-api cmd/server/main.go
           
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v3

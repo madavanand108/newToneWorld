@@ -1,7 +1,7 @@
 package db
 
 import (
-	"activity-tracker/internal/models"
+	"vitality-pulse/internal/models"
 	"log"
 )
 
@@ -14,6 +14,10 @@ func Migrate() error {
 		&models.Course{},
 		&models.JobApplication{},
 		&models.SyncQueue{},
+		&models.Habit{},
+		&models.HabitLog{},
+		&models.WaterLog{},
+		&models.WaterGoal{},
 	}
 
 	for _, model := range modelsToMigrate {

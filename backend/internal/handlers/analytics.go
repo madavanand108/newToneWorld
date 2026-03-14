@@ -1,8 +1,10 @@
 package handlers
 
 import (
-	"activity-tracker/internal/models"
-	"activity-tracker/internal/services"
+	"fmt"
+	"vitality-pulse/internal/db"
+	"vitality-pulse/internal/models"
+	"vitality-pulse/internal/services"
 	"net/http"
 	"strconv"
 	"time"
@@ -11,6 +13,7 @@ import (
 )
 
 var analyticsService = services.NewAnalyticsService()
+var pdfService = services.NewPDFService()
 
 // GetDashboard returns dashboard data for today
 // GET /api/analytics/dashboard
@@ -130,16 +133,23 @@ func GetCaloriesTrend(c *gin.Context) {
 		return
 	}
 
-	var trends []map[string]interface{}
+	type TrendResult struct {
+		Date     time.Time `json:"date"`
+		Calories int       `json:"calories"`
+	}
+	var results []TrendResult
 
-	// In a real implementation, query the database
-	// For now, return empty array
-	trends = []map[string]interface{}{}
+	db.GetDB().Model(&models.FoodLog{}).
+		Select("DATE(date) as date, SUM(calories) as calories").
+		Where("user_id = ? AND date > ?", userID, time.Now().AddDate(0, 0, -days)).
+		Group("DATE(date)").
+		Order("date ASC").
+		Scan(&results)
 
 	c.JSON(http.StatusOK, gin.H{
 		"user_id": userID,
 		"period":  days,
-		"trends":  trends,
+		"trends":  results,
 	})
 }
 
@@ -167,15 +177,22 @@ func GetMacroBreakdown(c *gin.Context) {
 		return
 	}
 
+	var result struct {
+		Protein float64 `json:"protein"`
+		Carbs   float64 `json:"carbs"`
+		Fat     float64 `json:"fat"`
+	}
+
+	db.GetDB().Model(&models.FoodLog{}).
+		Select("SUM(protein) as protein, SUM(carbs) as carbs, SUM(fat) as fat").
+		Where("user_id = ? AND date BETWEEN ? AND ?", userID, startDate, endDate).
+		Scan(&result)
+
 	c.JSON(http.StatusOK, gin.H{
 		"user_id":    userID,
 		"start_date": startDate,
 		"end_date":   endDate,
-		"macros": map[string]float64{
-			"protein": 0,
-			"carbs":   0,
-			"fat":     0,
-		},
+		"macros":     result,
 	})
 }
 
@@ -199,11 +216,51 @@ func GenerateReport(c *gin.Context) {
 	userID := c.GetInt64("user_id")
 	reportType := c.DefaultQuery("type", "weekly")
 
+	// Get latest weekly report for PDF
+	if reportType == "pdf" {
+		GetPDFReport(c)
+		return
+	}
+
 	c.JSON(http.StatusOK, gin.H{
 		"user_id":      userID,
 		"report_type":  reportType,
 		"generated_at": time.Now(),
 	})
+}
+
+// GetPDFReport generates and serves a PDF report
+// GET /api/analytics/report/pdf
+func GetPDFReport(c *gin.Context) {
+	userID := c.GetInt64("user_id")
+
+	// 1. Get User
+	var user models.User
+	if err := db.GetDB().First(&user, userID).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		return
+	}
+
+	// 2. Get latest weekly report
+	var report models.WeeklyReport
+	if err := db.GetDB().Where("user_id = ?", userID).Order("week_start DESC").First(&report).Error; err != nil {
+		// If no report exists, generate one on the fly
+		err = analyticsService.GenerateWeeklyReport(userID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate report data"})
+			return
+		}
+		db.GetDB().Where("user_id = ?", userID).Order("week_start DESC").First(&report)
+	}
+
+	// 3. Generate PDF
+	c.Header("Content-Type", "application/pdf")
+	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=weekly_report_%s.pdf", report.WeekStart.Format("2006-01-02")))
+
+	if err := pdfService.GenerateWeeklyPDF(&report, &user, c.Writer); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate PDF"})
+		return
+	}
 }
 
 // ExportAnalytics exports analytics data as CSV/JSON

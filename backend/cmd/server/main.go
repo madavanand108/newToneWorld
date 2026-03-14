@@ -3,10 +3,11 @@ package main
 import (
 	"log"
 
-	"activity-tracker/config"
-	"activity-tracker/internal/db"
-	"activity-tracker/internal/handlers"
-	"activity-tracker/internal/sync"
+	"vitality-pulse/config"
+	"vitality-pulse/internal/db"
+	"vitality-pulse/internal/handlers"
+	"vitality-pulse/internal/sync"
+	"vitality-pulse/internal/ws"
 
 	"github.com/gin-gonic/gin"
 )
@@ -24,6 +25,11 @@ func main() {
 	if err := db.Migrate(); err != nil {
 		log.Fatalf("Failed to run migrations: %v", err)
 	}
+
+	// Initialize WebSocket Hub
+	hub := ws.NewHub()
+	go hub.Run()
+	handlers.SetGlobalHub(hub)
 
 	router := gin.Default()
 
@@ -101,6 +107,9 @@ func main() {
 		protected.POST("/sync/merge", sync.MergeSync)
 		protected.GET("/sync/status", sync.SyncStatus)
 		protected.POST("/sync/full", sync.FullSync)
+
+		// WebSocket
+		protected.GET("/ws", handlers.ServeWS)
 
 		// Dashboard
 		protected.GET("/dashboard/summary", handlers.GetDashboardSummary)

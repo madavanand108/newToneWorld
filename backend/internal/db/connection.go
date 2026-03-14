@@ -1,7 +1,7 @@
 package db
 
 import (
-	"activity-tracker/config"
+	"vitality-pulse/config"
 	"fmt"
 	"log"
 

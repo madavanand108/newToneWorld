@@ -1,10 +1,10 @@
 package handlers
 
 import (
-	"activity-tracker/config"
-	"activity-tracker/internal/db"
-	"activity-tracker/internal/models"
-	"activity-tracker/pkg/auth"
+	"vitality-pulse/config"
+	"vitality-pulse/internal/db"
+	"vitality-pulse/internal/models"
+	"vitality-pulse/pkg/auth"
 	"log"
 	"net/http"
 
